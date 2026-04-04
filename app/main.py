@@ -2,7 +2,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 import os
 from app.database import init_db
 from app.routers import auth, projects, tasks, comments
@@ -42,25 +42,36 @@ app.include_router(projects.router)
 app.include_router(tasks.router)
 app.include_router(comments.router)
 
-# Serve built frontend from static directory
-# When deploying to Railway, frontend/dist contains the built React app
-frontend_dist_path = os.path.join(os.getcwd(), "frontend", "dist")
+# Accurate Production Pathing
+_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+frontend_dist_path = os.path.join(_root_dir, "frontend", "dist")
 
+logger.info(f"Looking for frontend at: {frontend_dist_path}")
+
+# Root route logic
+@app.get("/")
+def read_root():
+    index_file = os.path.join(frontend_dist_path, "index.html")
+    if os.path.exists(index_file):
+        return FileResponse(index_file)
+    return JSONResponse(status_code=404, content={
+        "message": "Welcome to DevTrack API",
+        "docs": "/docs",
+        "detail": f"Frontend build (dist) not found at {frontend_dist_path}. Ensure 'npm run build' ran successfully."
+    })
+
+# Serve other static assets from /assets etc
 if os.path.exists(frontend_dist_path):
-    app.mount("/", StaticFiles(directory=frontend_dist_path, html=True), name="frontend")
-else:
-    # Fallback if dist doesn't exist yet (useful for local dev)
-    @app.get("/")
-    def read_root():
-        return {
-            "message": "Welcome to DevTrack API",
-            "docs": "/docs",
-            "dashboard": "Frontend build (dist) not found. Run 'npm run build' in the frontend folder."
-        }
+    app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dist_path, "assets")), name="assets")
 
-# Catch-all for React routing (SPA)
+# SPA Catch-all handling
 @app.exception_handler(404)
 async def spa_handler(request: Request, exc):
-    if os.path.exists(os.path.join(frontend_dist_path, "index.html")):
-        return FileResponse(os.path.join(frontend_dist_path, "index.html"))
-    return {"detail": "Not Found"}
+    index_file = os.path.join(frontend_dist_path, "index.html")
+    # Don't intercept API routes
+    if request.url.path.startswith("/auth") or request.url.path.startswith("/projects") or request.url.path.startswith("/tasks") or request.url.path.startswith("/comments"):
+        return JSONResponse(status_code=404, content={"detail": "API Route Not Found"})
+        
+    if os.path.exists(index_file):
+        return FileResponse(index_file)
+    return JSONResponse(status_code=404, content={"detail": "Not Found"})
