@@ -18,11 +18,7 @@ app = FastAPI(
 )
 
 # CORS configuration
-origins = [
-    "http://localhost:3000",
-    "http://localhost:5173",
-    "http://127.0.0.1:3000",
-]
+origins = ["*"] # Broaden for initial production check
 
 app.add_middleware(
     CORSMiddleware,
@@ -42,11 +38,20 @@ app.include_router(projects.router)
 app.include_router(tasks.router)
 app.include_router(comments.router)
 
-# Accurate Production Pathing
-_root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# --- DEBUG PATH LOGIC ---
+_root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 frontend_dist_path = os.path.join(_root_dir, "frontend", "dist")
 
-logger.info(f"Looking for frontend at: {frontend_dist_path}")
+@app.get("/debug-fs")
+def debug_fs():
+    return {
+        "cwd": os.getcwd(),
+        "root_dir": _root_dir,
+        "dist_path": frontend_dist_path,
+        "dist_exists": os.path.exists(frontend_dist_path),
+        "root_files": os.listdir(_root_dir) if os.path.exists(_root_dir) else "N/A",
+        "frontend_files": os.listdir(os.path.join(_root_dir, "frontend")) if os.path.exists(os.path.join(_root_dir, "frontend")) else "N/A"
+    }
 
 # Root route logic
 @app.get("/")
@@ -54,24 +59,24 @@ def read_root():
     index_file = os.path.join(frontend_dist_path, "index.html")
     if os.path.exists(index_file):
         return FileResponse(index_file)
+    
     return JSONResponse(status_code=404, content={
         "message": "Welcome to DevTrack API",
         "docs": "/docs",
-        "detail": f"Frontend build (dist) not found at {frontend_dist_path}. Ensure 'npm run build' ran successfully."
+        "detail": f"Frontend build (dist) not found at {frontend_dist_path}. Expected index.html there."
     })
 
-# Serve other static assets from /assets etc
+# Serve other static assets
 if os.path.exists(frontend_dist_path):
     app.mount("/assets", StaticFiles(directory=os.path.join(frontend_dist_path, "assets")), name="assets")
 
-# SPA Catch-all handling
+# SPA Catch-all handling 
 @app.exception_handler(404)
 async def spa_handler(request: Request, exc):
     index_file = os.path.join(frontend_dist_path, "index.html")
-    # Don't intercept API routes
-    if request.url.path.startswith("/auth") or request.url.path.startswith("/projects") or request.url.path.startswith("/tasks") or request.url.path.startswith("/comments"):
+    if request.url.path.startswith("/auth") or request.url.path.startswith("/projects") or request.url.path.startswith("/tasks") or request.url.path.startswith("/comments") or request.url.path.startswith("/debug-fs"):
         return JSONResponse(status_code=404, content={"detail": "API Route Not Found"})
         
     if os.path.exists(index_file):
         return FileResponse(index_file)
-    return JSONResponse(status_code=404, content={"detail": "Not Found"})
+    return JSONResponse(status_code=404, content={"detail": f"Static file or SPA index not found at {frontend_dist_path}"})
