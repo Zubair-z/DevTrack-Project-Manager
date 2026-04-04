@@ -6,7 +6,7 @@ class CommentBase(SQLModel):
     content: str = Field(min_length=1)
 
 class CommentCreate(CommentBase):
-    task_id: int
+    task_id: Optional[int] = None
     parent_id: Optional[int] = None
 
 class CommentRead(CommentBase):

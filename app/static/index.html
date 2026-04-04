@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTrack | Premium Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac', 400: '#4ade80', 
+                            500: '#22c55e', 600: '#16a34a', 700: '#15803d', 800: '#166534', 900: '#14532d'
+                        },
+                        ui: {
+                            dark: '#09090b',
+                            card: '#18181b',
+                            border: '#27272a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @layer utilities {
+            .glass {
+                background: rgba(24, 24, 27, 0.7);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .sidebar-link-active {
+                @apply bg-brand-500/10 text-brand-400 border-r-2 border-brand-500;
+            }
+        }
+        body { background-color: #09090b; color: #fafafa; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="antialiased min-h-screen overflow-hidden">
+
+    <!-- Auth Overlay -->
+    <div id="auth-overlay" class="fixed inset-0 z-[100] glass flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-ui-card border border-ui-border rounded-2xl p-8 shadow-2xl scale-in">
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-12 h-12 bg-brand-500 rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-brand-500/20">
+                    <i data-lucide="layout" class="text-white w-6 h-6"></i>
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight">DevTrack</h1>
+                <p class="text-zinc-500 mt-2">Sign in to manage your projects</p>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Username</label>
+                    <input type="text" id="login-username" name="username" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Password</label>
+                    <input type="password" id="login-password" name="password" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                </div>
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-semibold py-3 rounded-lg transition-all shadow-lg shadow-brand-600/10 active:scale-[0.98]">
+                    Login Dashboard
+                </button>
+            </form>
+
+            <form id="register-form" class="space-y-4 hidden">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-1.5">Username</label>
+                        <input type="text" id="reg-username" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-1.5">Full Name</label>
+                        <input type="text" id="reg-fullname" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Email Address</label>
+                    <input type="email" id="reg-email" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Password</label>
+                    <input type="password" id="reg-password" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Role</label>
+                    <select id="reg-role" class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-brand-500 outline-none transition-all text-zinc-400">
+                        <option value="developer">Developer</option>
+                        <option value="lead">Project Lead</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-semibold py-3 rounded-lg transition-all shadow-lg shadow-brand-600/10 active:scale-[0.98]">
+                    Create Account
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-ui-border text-center">
+                <p id="auth-toggle-text" class="text-sm text-zinc-500">Don't have an account? <a href="#" onclick="toggleAuth(event)" class="text-brand-400 font-medium hover:underline">Register now</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="app-layout" class="flex h-screen opacity-0 transition-opacity duration-500">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 border-r border-ui-border bg-ui-card flex flex-col hidden md:flex">
+            <div class="p-6 flex items-center gap-3">
+                <div class="w-8 h-8 bg-brand-500 rounded-lg flex items-center justify-center">
+                    <i data-lucide="layout" class="text-white w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight">DevTrack</span>
+            </div>
+
+            <nav class="flex-1 px-3 space-y-1 mt-4">
+                <a href="#" onclick="showTab('dashboard')" class="sidebar-link group flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:text-white transition-colors" data-tab="dashboard">
+                    <i data-lucide="grid" class="w-5 h-5"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#" onclick="showTab('projects')" class="sidebar-link group flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:text-white transition-colors" data-tab="projects">
+                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    <span class="font-medium">Projects</span>
+                </a>
+                <a href="#" onclick="showTab('tasks')" class="sidebar-link group flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:text-white transition-colors" data-tab="tasks">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                    <span class="font-medium">Tasks Board</span>
+                </a>
+                <a href="#" onclick="showTab('activity')" class="sidebar-link group flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:text-white transition-colors" data-tab="activity">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                    <span class="font-medium">Activity Log</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-ui-border">
+                <div class="flex items-center gap-3 px-4 py-2">
+                    <div class="w-10 h-10 rounded-full bg-ui-dark border border-ui-border flex items-center justify-center font-bold text-brand-400" id="user-avatar">
+                        U
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold truncate" id="user-display">User</p>
+                        <p class="text-xs text-zinc-500 truncate" id="user-role">Developer</p>
+                    </div>
+                    <button onclick="logout()" class="text-zinc-500 hover:text-red-400 transition-colors">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+            
+            <!-- Header -->
+            <header class="h-16 border-b border-ui-border glass flex items-center justify-between px-8 z-10">
+                <h2 class="text-lg font-semibold tracking-tight" id="active-tab-title">Dashboard</h2>
+                <div class="flex items-center gap-4">
+                    <button class="w-10 h-10 rounded-full bg-ui-card border border-ui-border flex items-center justify-center text-zinc-400 hover:text-white transition-colors">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="openModal('create-project')" class="bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-all shadow-lg shadow-brand-600/10">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New Project</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Content -->
+            <section class="flex-1 overflow-y-auto p-8 relative">
+                
+                <!-- Dashboard Tab -->
+                <div id="tab-dashboard" class="tab-content active space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-ui-card border border-ui-border p-6 rounded-2xl shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-10 h-10 bg-brand-500/10 text-brand-400 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-medium text-emerald-400 bg-emerald-400/10 px-2 py-1 rounded-full">+12%</span>
+                            </div>
+                            <h3 class="text-zinc-500 text-sm font-medium">Active Projects</h3>
+                            <p class="text-3xl font-bold mt-1" id="stat-projects">0</p>
+                        </div>
+                        <div class="bg-ui-card border border-ui-border p-6 rounded-2xl shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-10 h-10 bg-blue-500/10 text-blue-400 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-medium text-blue-400 bg-blue-400/10 px-2 py-1 rounded-full">On Track</span>
+                            </div>
+                            <h3 class="text-zinc-500 text-sm font-medium">Pending Tasks</h3>
+                            <p class="text-3xl font-bold mt-1" id="stat-tasks">0</p>
+                        </div>
+                        <div class="bg-ui-card border border-ui-border p-6 rounded-2xl shadow-sm">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-lg flex items-center justify-center">
+                                    <i data-lucide="clock" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-medium text-amber-400 bg-amber-400/10 px-2 py-1 rounded-full">Urgent</span>
+                            </div>
+                            <h3 class="text-zinc-500 text-sm font-medium">Deadlines Today</h3>
+                            <p class="text-3xl font-bold mt-1" id="stat-deadlines">0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Recent Activity -->
+                        <div class="bg-ui-card border border-ui-border rounded-2xl overflow-hidden">
+                            <div class="p-6 border-b border-ui-border flex justify-between items-center">
+                                <h4 class="font-semibold">Recent Activity</h4>
+                                <button class="text-xs text-brand-400 hover:underline">View All</button>
+                            </div>
+                            <div class="p-6 space-y-6" id="dashboard-activity">
+                                <p class="text-zinc-500 text-sm text-center">No recent activity found.</p>
+                            </div>
+                        </div>
+                        <!-- Running Projects -->
+                        <div class="bg-ui-card border border-ui-border rounded-2xl overflow-hidden">
+                            <div class="p-6 border-b border-ui-border flex justify-between items-center">
+                                <h4 class="font-semibold">Projects Health</h4>
+                                <i data-lucide="more-horizontal" class="text-zinc-500 w-5 h-5"></i>
+                            </div>
+                            <div class="p-6 space-y-4" id="dashboard-projects">
+                                <p class="text-zinc-500 text-sm text-center">Loading projects...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Tab -->
+                <div id="tab-projects" class="tab-content space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="projects-grid">
+                        <!-- Project Cards injected here -->
+                    </div>
+                </div>
+
+                <!-- Tasks Tab -->
+                <div id="tab-tasks" class="tab-content h-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="flex gap-6 h-full min-w-[900px]">
+                        <!-- Column To Do -->
+                        <div class="flex-1 flex flex-col bg-ui-dark/50 rounded-2xl p-4 border border-ui-border/50">
+                            <div class="flex items-center justify-between mb-4 px-2">
+                                <h5 class="font-bold flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+                                    TO DO
+                                </h5>
+                                <span class="bg-ui-card border border-ui-border px-2 py-0.5 rounded text-xs text-zinc-500" id="count-todo">0</span>
+                            </div>
+                            <div class="flex-1 space-y-4 overflow-y-auto pr-2" id="tasks-todo"></div>
+                        </div>
+                        <!-- Column In Progress -->
+                        <div class="flex-1 flex flex-col bg-ui-dark/50 rounded-2xl p-4 border border-ui-border/50">
+                            <div class="flex items-center justify-between mb-4 px-2">
+                                <h5 class="font-bold flex items-center gap-2 text-blue-400">
+                                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                                    IN PROGRESS
+                                </h5>
+                                <span class="bg-ui-card border border-ui-border px-2 py-0.5 rounded text-xs text-zinc-500" id="count-inprogress">0</span>
+                            </div>
+                            <div class="flex-1 space-y-4 overflow-y-auto pr-2" id="tasks-inprogress"></div>
+                        </div>
+                        <!-- Column Done -->
+                        <div class="flex-1 flex flex-col bg-ui-dark/50 rounded-2xl p-4 border border-ui-border/50">
+                            <div class="flex items-center justify-between mb-4 px-2">
+                                <h5 class="font-bold flex items-center gap-2 text-brand-400">
+                                    <span class="w-2 h-2 rounded-full bg-brand-400"></span>
+                                    DONE
+                                </h5>
+                                <span class="bg-ui-card border border-ui-border px-2 py-0.5 rounded text-xs text-zinc-500" id="count-done">0</span>
+                            </div>
+                            <div class="flex-1 space-y-4 overflow-y-auto pr-2" id="tasks-done"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log Tab -->
+                <div id="tab-activity" class="tab-content animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="max-w-2xl mx-auto space-y-8" id="full-activity-log">
+                        <!-- Activity timeline nodes -->
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-container" class="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <!-- New Project Modal -->
+        <div id="modal-create-project" class="bg-ui-card border border-ui-border rounded-2xl w-full max-w-lg hidden animate-in zoom-in-95 duration-200 shadow-2xl">
+            <div class="p-6 border-b border-ui-border flex justify-between items-center">
+                <h4 class="text-xl font-bold">Launch New Project</h4>
+                <button onclick="closeModal()" class="text-zinc-500 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            <form id="create-project-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Project Title</label>
+                    <input type="text" id="project-title" required class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-1.5">Description</label>
+                    <textarea id="project-description" rows="3" class="w-full bg-ui-dark border border-ui-border rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 bg-ui-dark border border-ui-border py-2.5 rounded-lg font-medium hover:bg-zinc-800 transition-colors">Cancel</button>
+                    <button type="submit" class="flex-1 bg-brand-600 hover:bg-brand-500 text-white py-2.5 rounded-lg font-medium shadow-lg shadow-brand-600/10">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notifications Toast -->
+    <div id="toast-container" class="fixed bottom-8 right-8 z-[150] space-y-3"></div>
+
+    <script>
+        // Global State & API Config
+        const CONFIG = {
+            API_URL: window.location.origin.includes('localhost') ? 'http://localhost:8000' : 'https://devtrack-project-manager-production.up.railway.app'
+        };
+
+        const STATE = {
+            token: localStorage.getItem('dt_token'),
+            user: JSON.parse(localStorage.getItem('dt_user')),
+            activeTab: 'dashboard',
+            projects: [],
+            tasks: []
+        };
+
+        // --- Core Functions ---
+
+        async function apiRequest(endpoint, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (STATE.token) headers['Authorization'] = `Bearer ${STATE.token}`;
+
+            try {
+                const response = await fetch(`${CONFIG.API_URL}${endpoint}`, { ...options, headers });
+                if (response.status === 401) { logout(); return; }
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'Something went wrong');
+                return data;
+            } catch (err) {
+                showToast(err.message, 'error');
+                throw err;
+            }
+        }
+
+        // --- App Lifecycle ---
+
+        function init() {
+            lucide.createIcons();
+            if (!STATE.token) {
+                showAuth();
+            } else {
+                hideAuth();
+                loadDashboardData();
+            }
+        }
+
+        function showAuth() {
+            document.getElementById('auth-overlay').classList.remove('hidden');
+            document.getElementById('app-layout').classList.add('opacity-0');
+            document.getElementById('app-layout').classList.add('hidden');
+        }
+
+        function hideAuth() {
+            document.getElementById('auth-overlay').classList.add('hidden');
+            document.getElementById('app-layout').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('app-layout').classList.remove('opacity-0');
+            }, 100);
+            updateUserUI();
+        }
+
+        function updateUserUI() {
+            if (STATE.user) {
+                document.getElementById('user-display').textContent = STATE.user.username;
+                document.getElementById('user-avatar').textContent = STATE.user.username[0].toUpperCase();
+                document.getElementById('user-role').textContent = STATE.user.role || 'Developer';
+            }
+        }
+
+        // --- Auth Logic ---
+
+        document.getElementById('login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            btn.innerHTML = '<span class="animate-spin inline-block mr-2 mt-[-2px]">●</span> Logging in...';
+            
+            try {
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                const formData = new URLSearchParams();
+                formData.append('username', username);
+                formData.append('password', password);
+
+                const response = await fetch(`${CONFIG.API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'Login failed');
+
+                STATE.token = data.access_token;
+                STATE.user = { username: username }; // Ideal case: Fetch user profile
+                localStorage.setItem('dt_token', STATE.token);
+                localStorage.setItem('dt_user', JSON.stringify(STATE.user));
+                
+                hideAuth();
+                loadDashboardData();
+                showToast('Welcome back, ' + username + '!', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.textContent = 'Login Dashboard';
+            }
+        };
+
+        function logout() {
+            localStorage.removeItem('dt_token');
+            localStorage.removeItem('dt_user');
+            STATE.token = null;
+            STATE.user = null;
+            showAuth();
+        }
+
+        function toggleAuth(e) {
+            if (e) e.preventDefault();
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const toggleText = document.getElementById('auth-toggle-text');
+            const authTitle = document.querySelector('#auth-overlay h1');
+            const authSub = document.querySelector('#auth-overlay p');
+
+            if (loginForm.classList.contains('hidden')) {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                authTitle.textContent = 'DevTrack';
+                authSub.textContent = 'Sign in to manage your projects';
+                toggleText.innerHTML = `Don't have an account? <a href="#" onclick="toggleAuth(event)" class="text-brand-400 font-medium hover:underline">Register now</a>`;
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                authTitle.textContent = 'Join DevTrack';
+                authSub.textContent = 'Create your account to get started';
+                toggleText.innerHTML = `Already have an account? <a href="#" onclick="toggleAuth(event)" class="text-brand-400 font-medium hover:underline">Sign in</a>`;
+            }
+        }
+
+        // --- Auth Logic ---
+
+        document.getElementById('register-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.textContent;
+            btn.innerHTML = '<span class="animate-spin inline-block mr-2 mt-[-2px]">●</span> Creating Account...';
+            
+            try {
+                const payload = {
+                    username: document.getElementById('reg-username').value,
+                    email: document.getElementById('reg-email').value,
+                    full_name: document.getElementById('reg-fullname').value,
+                    password: document.getElementById('reg-password').value,
+                    role: document.getElementById('reg-role').value
+                };
+
+                const response = await fetch(`${CONFIG.API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'Registration failed');
+
+                showToast('Account created successfully! Please login.', 'success');
+                toggleAuth();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.textContent = originalText;
+            }
+        };
+
+        function showTab(tabName) {
+            STATE.activeTab = tabName;
+            
+            // Update Title
+            document.getElementById('active-tab-title').textContent = tabName.charAt(0).toUpperCase() + tabName.slice(1);
+            
+            // Update Sidebar Links
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                if (link.dataset.tab === tabName) link.classList.add('sidebar-link-active');
+                else link.classList.remove('sidebar-link-active');
+            });
+
+            // Update Content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            // Load Data
+            if (tabName === 'projects') loadProjects();
+            if (tabName === 'tasks') loadTasks();
+            if (tabName === 'activity') loadActivity();
+        }
+
+        function openModal(id) {
+            document.getElementById('modal-container').classList.remove('hidden');
+            document.getElementById('modal-container').classList.add('flex');
+            document.getElementById(`modal-${id}`).classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-container').classList.add('hidden');
+            document.getElementById('modal-container').classList.remove('flex');
+            document.querySelectorAll('#modal-container > div').forEach(d => d.classList.add('hidden'));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-emerald-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            toast.className = `${bgColor} text-white px-6 py-3 rounded-xl shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-right-8 duration-300 transform transition-all`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5"></i>
+                <span class="font-medium">${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-full');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // --- Data Loading ---
+
+        async function loadDashboardData() {
+            try {
+                const projects = await apiRequest('/projects?skip=0&limit=10');
+                const activity = await apiRequest('/tasks/activity?limit=5');
+                
+                document.getElementById('stat-projects').textContent = projects.length || 0;
+                
+                // Populate Projects Health
+                const projectsList = document.getElementById('dashboard-projects');
+                if (projects.length > 0) {
+                    projectsList.innerHTML = projects.slice(0, 3).map(p => `
+                        <div class="group p-3 border border-ui-border rounded-xl hover:bg-ui-dark transition-colors flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded bg-brand-500/10 text-brand-400 flex items-center justify-center font-bold text-xs">${p.title[0]}</div>
+                                <span class="font-medium text-sm">${p.title}</span>
+                            </div>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded">Active</span>
+                        </div>
+                    `).join('');
+                }
+
+                // Populate Activity
+                const activityList = document.getElementById('dashboard-activity');
+                if (activity.length > 0) {
+                    activityList.innerHTML = activity.map(a => `
+                        <div class="flex gap-4">
+                            <div class="relative">
+                                <div class="w-8 h-8 rounded-full bg-ui-dark border border-ui-border flex items-center justify-center relative z-10">
+                                    <i data-lucide="edit-3" class="w-3 h-3 text-zinc-500"></i>
+                                </div>
+                                <div class="absolute top-8 bottom-[-24px] left-[15px] w-[2px] bg-ui-border last:hidden"></div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium">${a.action}</p>
+                                <p class="text-xs text-zinc-500 mt-0.5">${new Date(a.timestamp).toLocaleTimeString()}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                    lucide.createIcons();
+                }
+
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadProjects() {
+            const grid = document.getElementById('projects-grid');
+            grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center py-12">Loading collection...</p>';
+            
+            try {
+                const projects = await apiRequest('/projects');
+                if (projects.length === 0) {
+                    grid.innerHTML = '<p class="text-zinc-500 col-span-3 text-center py-12">No projects started yet.</p>';
+                } else {
+                    grid.innerHTML = projects.map(p => `
+                        <div class="bg-ui-card border border-ui-border rounded-2xl p-6 group hover:border-brand-500/50 transition-all">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="w-12 h-12 bg-ui-dark rounded-xl border border-ui-border flex items-center justify-center text-xl font-bold text-brand-400">
+                                    ${p.title[0]}
+                                </div>
+                                <div class="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2 py-1 rounded-md uppercase tracking-wider">Project</div>
+                            </div>
+                            <h4 class="text-lg font-bold group-hover:text-brand-400 transition-colors">${p.title}</h4>
+                            <p class="text-zinc-500 text-sm mt-2 line-clamp-2">${p.description || 'No description provided.'}</p>
+                            <div class="mt-8 pt-6 border-t border-ui-border flex justify-between items-center">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-zinc-800 border-2 border-ui-card text-[10px] flex items-center justify-center font-bold">JD</div>
+                                    <div class="w-8 h-8 rounded-full bg-zinc-700 border-2 border-ui-card text-[10px] flex items-center justify-center font-bold">AK</div>
+                                </div>
+                                <button class="text-xs font-semibold text-brand-400 flex items-center gap-1">
+                                    Manage <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                lucide.createIcons();
+            } catch (err) {}
+        }
+
+        async function loadTasks() {
+            const columns = {
+                todo: document.getElementById('tasks-todo'),
+                inprogress: document.getElementById('tasks-inprogress'),
+                done: document.getElementById('tasks-done')
+            };
+
+            Object.values(columns).forEach(c => c.innerHTML = '<p class="text-zinc-600 text-xs text-center py-4 italic">Loading...</p>');
+
+            try {
+                const tasks = await apiRequest('/tasks');
+                const filter = (status) => tasks.filter(t => t.status === status);
+                
+                const statuses = ['todo', 'in-progress', 'done'];
+                const displayNames = { 'todo': 'todo', 'in-progress': 'inprogress', 'done': 'done' };
+
+                statuses.forEach(s => {
+                    const filtered = tasks.filter(t => t.status === s);
+                    const el = columns[displayNames[s]];
+                    document.getElementById(`count-${displayNames[s]}`).textContent = filtered.length;
+                    
+                    if (filtered.length === 0) el.innerHTML = '<p class="text-zinc-600 text-xs text-center py-8">Empty</p>';
+                    else el.innerHTML = filtered.map(t => `
+                        <div class="bg-ui-card border border-ui-border rounded-xl p-4 shadow-sm hover:shadow-md transition-all border-l-4 ${s === 'todo' ? 'border-l-zinc-500' : s === 'in-progress' ? 'border-l-blue-400' : 'border-l-brand-400'}">
+                            <h6 class="text-sm font-semibold">${t.title}</h6>
+                            <p class="text-xs text-zinc-500 mt-1 line-clamp-1">${t.description || ''}</p>
+                            <div class="flex justify-between items-center mt-3 pt-3 border-t border-ui-border/50">
+                                <span class="text-[10px] text-zinc-400 flex items-center gap-1">
+                                    <i data-lucide="calendar" class="w-3 h-3"></i> ${t.due_date ? new Date(t.due_date).toLocaleDateString() : 'No date'}
+                                </span>
+                                <div class="flex gap-2">
+                                    <button class="p-1 rounded hover:bg-ui-dark text-zinc-500 hover:text-white transition-colors">
+                                        <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+                lucide.createIcons();
+            } catch (err) {}
+        }
+
+        async function loadActivity() {
+            const container = document.getElementById('full-activity-log');
+            container.innerHTML = '<p class="text-center py-12 text-zinc-500">Retrieving audit logs...</p>';
+            
+            try {
+                const logs = await apiRequest('/tasks/activity?limit=20');
+                if (logs.length === 0) {
+                    container.innerHTML = '<p class="text-center py-12 text-zinc-500">The project is quiet... no logs yet.</p>';
+                    return;
+                }
+                
+                container.innerHTML = logs.map(l => `
+                    <div class="flex gap-6 group">
+                        <div class="relative flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-ui-card border border-ui-border flex items-center justify-center shadow-lg group-hover:border-brand-500/50 transition-colors">
+                                <i data-lucide="git-commit" class="w-5 h-5 text-brand-400"></i>
+                            </div>
+                            <div class="w-0.5 h-full bg-ui-border group-last:hidden"></div>
+                        </div>
+                        <div class="pb-8 flex-1">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h5 class="font-bold text-zinc-200">${l.action}</h5>
+                                    <p class="text-zinc-500 text-sm mt-1">Logged from system automation</p>
+                                </div>
+                                <span class="text-xs text-zinc-600 font-mono">${new Date(l.timestamp).toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            } catch (err) {}
+        }
+
+        // --- Modals Form Handlers ---
+
+        document.getElementById('create-project-form').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                const title = document.getElementById('project-title').value;
+                const description = document.getElementById('project-description').value;
+                
+                await apiRequest('/projects', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, description })
+                });
+                
+                showToast('Project created successfully!', 'success');
+                closeModal();
+                loadProjects();
+                e.target.reset();
+            } catch (err) {}
+        };
+
+        // UI Ready
+        init();
+    </script>
+</body>
+</html>
